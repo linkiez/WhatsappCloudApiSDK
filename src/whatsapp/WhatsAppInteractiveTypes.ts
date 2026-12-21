@@ -1,4 +1,9 @@
 import type { JsonObject } from './Json.js';
+import type {
+  WhatsAppCatalogMessageInteractive,
+  WhatsAppProductInteractive,
+  WhatsAppProductListInteractive,
+} from './WhatsAppCatalogMessageTypes.js';
 import type { WhatsAppMediaRef } from './WhatsAppMessageTypes.js';
 
 /** A reply button of an interactive `button` message. */
@@ -109,4 +114,7 @@ export type WhatsAppInteractive =
       type: 'call_permission_request';
       body: { text: string };
       action: { name: 'call_permission_request' };
-    };
+    }
+  | WhatsAppProductInteractive
+  | WhatsAppProductListInteractive
+  | WhatsAppCatalogMessageInteractive;

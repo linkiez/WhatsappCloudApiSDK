@@ -9,6 +9,7 @@ export * from './whatsapp/WhatsAppSendPolicy.js';
 export * from './whatsapp/WhatsAppBlockService.js';
 export * from './whatsapp/WhatsAppBlockTypes.js';
 export * from './whatsapp/WhatsAppCallingClient.js';
+export * from './whatsapp/WhatsAppCatalogMessageTypes.js';
 export * from './whatsapp/WhatsAppClient.js';
 export * from './whatsapp/WhatsAppGroupsClient.js';
 export * from './whatsapp/WhatsAppInteractiveTypes.js';
