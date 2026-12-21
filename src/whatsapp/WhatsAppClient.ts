@@ -19,7 +19,12 @@ export type WhatsAppClientOptions = {
 export type WhatsAppMessagingProduct = 'whatsapp';
 
 export type WhatsAppSendMessageBase = {
-  to: string;
+  /** Recipient phone number (digits with country code). Send this or `recipient`. */
+  to?: string;
+  /** Business-scoped user id (BSUID) of a contact who hides the phone. Send this or `to`. */
+  recipient?: string;
+  /** Opaque text Meta echoes back in the delivery webhooks of this message (`biz_opaque_callback_data`). */
+  bizOpaqueCallbackData?: string;
   messagingProduct?: WhatsAppMessagingProduct;
   recipientType?: 'individual' | 'group';
   replyToMessageId?: string;
@@ -56,7 +61,7 @@ export type WhatsAppVideoMessageParams = WhatsAppSendMessageBase & {
 
 export type WhatsAppAudioMessageParams = WhatsAppSendMessageBase & {
   type: 'audio';
-  audio: WhatsAppMediaRef;
+  audio: WhatsAppMediaRef & { voice?: boolean };
 };
 
 export type WhatsAppDocumentMessageParams = WhatsAppSendMessageBase & {
@@ -188,6 +193,8 @@ export type WhatsAppMarkAsReadParams = {
   type: 'mark_as_read';
   messagingProduct?: WhatsAppMessagingProduct;
   message_id: string;
+  /** Also shows the typing indicator to the contact while the business prepares the answer. */
+  typingIndicator?: { type: 'text' };
 };
 
 export type WhatsAppTypingParams = WhatsAppSendMessageBase & {
@@ -385,6 +392,7 @@ export class WhatsAppClient {
         messaging_product: messagingProduct,
         status: 'read',
         message_id: params.message_id,
+        ...(params.typingIndicator ? { typing_indicator: params.typingIndicator } : {}),
       };
     }
 
@@ -409,15 +417,19 @@ export class WhatsAppClient {
       return body;
     }
 
-    if (!isNonEmptyString(params?.to)) {
-      throw new WhatsAppValidationError('WhatsApp to is required');
+    if (!isNonEmptyString(params?.to) && !isNonEmptyString(params?.recipient)) {
+      throw new WhatsAppValidationError('WhatsApp to or recipient is required');
     }
 
     const base: Record<string, JsonValue> = {
       messaging_product: messagingProduct,
-      to: params.to,
+      ...(isNonEmptyString(params.to) ? { to: params.to } : { recipient: params.recipient as string }),
       type: params.type,
     };
+
+    if (isNonEmptyString(params.bizOpaqueCallbackData)) {
+      base.biz_opaque_callback_data = params.bizOpaqueCallbackData;
+    }
 
     if (isNonEmptyString(params.recipientType)) {
       base.recipient_type = params.recipientType;
