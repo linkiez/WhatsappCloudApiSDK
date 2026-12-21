@@ -1,6 +1,6 @@
 import { isJsonArray, isJsonObject } from './Json.js';
 import { WhatsAppValidationError } from './WhatsAppErrors.js';
-import { WhatsAppManagementAnalyticsClient } from './WhatsAppManagementAnalyticsClient.js';
+import { WhatsAppManagementRegistrationClient } from './WhatsAppManagementRegistrationClient.js';
 import type {
   GetWabaFieldsParams,
   GetWabaFieldsResult,
@@ -14,8 +14,9 @@ export type * from './WhatsAppManagementTypes.js';
 export type * from './WhatsAppTemplateTypes.js';
 export type * from './WhatsAppFlowTypes.js';
 export type * from './WhatsAppAnalyticsTypes.js';
+export type * from './WhatsAppPhoneAdminTypes.js';
 
-export default class WhatsAppManagementClient extends WhatsAppManagementAnalyticsClient {
+export default class WhatsAppManagementClient extends WhatsAppManagementRegistrationClient {
   async listPhoneNumbers(
     params: ListPhoneNumbersParams,
   ): Promise<ListPhoneNumbersResult> {
