@@ -38,6 +38,19 @@ export type DeleteWhatsAppMediaParams = {
   mediaId: string;
 };
 
+export type UploadResumableParams = {
+  /** Id of the Meta app that owns the access token. */
+  appId: string;
+  fileName: string;
+  contentType: string;
+  content: Uint8Array;
+};
+
+export type UploadResumableResult = {
+  /** File handle (`h`) to use as `example.header_handle` of a template or as `profile_picture_handle`. */
+  handle: string;
+};
+
 export default class WhatsAppMediaClient {
   private readonly accessToken: string;
   private readonly phoneNumberId: string;
@@ -220,5 +233,64 @@ export default class WhatsAppMediaClient {
         raw: body,
       });
     }
+  }
+
+  /**
+   * Uploads a file through Meta's Resumable Upload API (`POST /<APP_ID>/uploads`, then `POST /upload:<session>`),
+   * used for template sample media and the business profile picture.
+   *
+   * @param params - App id, file name, MIME type and bytes
+   * @returns The file handle
+   * @throws {WhatsAppValidationError} When a field is blank or the file is empty
+   * @throws {WhatsAppApiError} When Meta refuses the session or the bytes, or omits the id / handle
+   */
+  async uploadResumable(params: UploadResumableParams): Promise<UploadResumableResult> {
+    if (!isNonEmptyString(params?.appId)) throw new WhatsAppValidationError('appId is required');
+    if (!isNonEmptyString(params.fileName)) throw new WhatsAppValidationError('fileName is required');
+    if (!isNonEmptyString(params.contentType)) throw new WhatsAppValidationError('contentType is required');
+    if (!(params.content instanceof Uint8Array) || params.content.length === 0) {
+      throw new WhatsAppValidationError('content is required');
+    }
+
+    const authorization = { Authorization: `OAuth ${this.accessToken}` };
+    const session = await this.readResumableField(
+      await this.requestFn(
+        buildGraphUrl(this.baseUrl, this.apiVersion, `${params.appId}/uploads`, {
+          file_name: params.fileName,
+          file_length: String(params.content.length),
+          file_type: params.contentType,
+        }),
+        { method: 'POST', headers: authorization },
+      ),
+      'id',
+    );
+
+    const handle = await this.readResumableField(
+      await this.requestFn(buildGraphUrl(this.baseUrl, this.apiVersion, session), {
+        method: 'POST',
+        headers: { ...authorization, file_offset: '0' },
+        body: params.content,
+      }),
+      'h',
+    );
+
+    return { handle };
+  }
+
+  private async readResumableField(
+    response: Awaited<ReturnType<WhatsAppRequestFn>>,
+    field: 'id' | 'h',
+  ): Promise<string> {
+    const body = await readJsonSafely(response.body);
+    const failed = response.statusCode < 200 || response.statusCode >= 300;
+    const value = isJsonObject(body) ? body[field] : undefined;
+
+    if (failed || !isNonEmptyString(value)) {
+      throw new WhatsAppApiError(
+        failed ? 'WhatsApp resumable upload failed' : `WhatsApp resumable upload response missing ${field}`,
+        { statusCode: response.statusCode, responseBody: body, raw: body },
+      );
+    }
+    return value;
   }
 }
