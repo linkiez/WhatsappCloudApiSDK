@@ -9,6 +9,7 @@ import type {
   WhatsAppSendMessageResult,
 } from './WhatsAppMessageTypes.js';
 import { WhatsAppPhoneBase, type WhatsAppPhoneClientOptions } from './WhatsAppPhoneBase.js';
+import { assertValidCommerceInteractive } from './WhatsAppCommerceValidation.js';
 import { isNonEmptyString } from './whatsAppUtils.js';
 
 export type WhatsAppClientOptions = WhatsAppPhoneClientOptions;
@@ -195,6 +196,13 @@ export class WhatsAppClient extends WhatsAppPhoneBase {
 
     if (!isNonEmptyString(params?.to) && !isNonEmptyString(params?.recipient)) {
       throw new WhatsAppValidationError('WhatsApp to or recipient is required');
+    }
+
+    if (
+      params.type === 'interactive' &&
+      (params.interactive.type === 'order_details' || params.interactive.type === 'order_status')
+    ) {
+      assertValidCommerceInteractive(params.interactive);
     }
 
     const base: Record<string, JsonValue> = {

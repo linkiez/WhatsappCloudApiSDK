@@ -5,6 +5,10 @@ import type {
   WhatsAppProductListInteractive,
 } from './WhatsAppCatalogMessageTypes.js';
 import type { WhatsAppMediaRef } from './WhatsAppMessageTypes.js';
+import type {
+  WhatsAppOrderDetailsInteractive,
+  WhatsAppOrderStatusInteractive,
+} from './WhatsAppPaymentMessageTypes.js';
 
 /** A reply button of an interactive `button` message. */
 export type WhatsAppInteractiveButtonReply = {
@@ -117,4 +121,6 @@ export type WhatsAppInteractive =
     }
   | WhatsAppProductInteractive
   | WhatsAppProductListInteractive
-  | WhatsAppCatalogMessageInteractive;
+  | WhatsAppCatalogMessageInteractive
+  | WhatsAppOrderDetailsInteractive
+  | WhatsAppOrderStatusInteractive;
