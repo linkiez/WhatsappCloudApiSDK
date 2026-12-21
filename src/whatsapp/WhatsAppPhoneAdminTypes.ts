@@ -8,3 +8,87 @@ export type SyncAppDataResult = {
   requestId?: string;
   raw: JsonValue | undefined;
 };
+
+/** Outcome of an action that Meta answers with `{ success }`. */
+export type WhatsAppSuccessResult = {
+  success: boolean;
+  raw: JsonValue | undefined;
+};
+
+export type RequestVerificationCodeParams = {
+  codeMethod: 'SMS' | 'VOICE';
+  /** Locale of the message, such as `pt_BR`. */
+  language: string;
+};
+
+export type WhatsAppBusinessProfile = {
+  /** 1 to 139 characters. */
+  about?: string;
+  address?: string;
+  description?: string;
+  email?: string;
+  profilePictureUrl?: string;
+  websites: string[];
+  /** Industry, for example `OTHER` or `RETAIL`. */
+  vertical?: string;
+};
+
+export type GetProfileResult = {
+  profile: WhatsAppBusinessProfile;
+  raw: JsonValue | undefined;
+};
+
+export type UpdateProfileParams = {
+  about?: string;
+  address?: string;
+  description?: string;
+  email?: string;
+  vertical?: string;
+  websites?: string[];
+  /** Handle returned by `WhatsAppMediaClient.uploadResumable`. */
+  profilePictureHandle?: string;
+};
+
+export type WhatsAppAutomationCommand = {
+  /** Up to 32 characters. */
+  name: string;
+  /** Up to 256 characters. */
+  description: string;
+};
+
+export type ConversationalAutomation = {
+  commands: WhatsAppAutomationCommand[];
+  /** Ice breakers. */
+  prompts: string[];
+};
+
+/** Fields left out are not sent; Meta replaces what is sent. */
+export type SetConversationalAutomationParams = {
+  /** Up to 30 commands. */
+  commands?: WhatsAppAutomationCommand[];
+  /** Up to 4 ice breakers of up to 80 characters. */
+  prompts?: string[];
+};
+
+export type GetConversationalAutomationResult = ConversationalAutomation & {
+  raw: JsonValue | undefined;
+};
+
+export type CreateQrLinkParams = {
+  /** Up to 140 characters. */
+  prefilledMessage: string;
+  /** Also generate the QR image. */
+  imageFormat?: 'SVG' | 'PNG';
+};
+
+export type WhatsAppQrLink = {
+  code: string;
+  prefilledMessage?: string;
+  deepLinkUrl?: string;
+  qrImageUrl?: string;
+};
+
+export type ListQrLinksResult = {
+  links: WhatsAppQrLink[];
+  raw: JsonValue | undefined;
+};
