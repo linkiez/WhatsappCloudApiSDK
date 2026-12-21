@@ -1,4 +1,5 @@
 import type { JsonObject, JsonValue } from '../whatsapp/Json.js';
+import type { WhatsAppInboundOrder, WhatsAppPaymentStatusPayload } from './WhatsAppWebhookCommerceTypes.js';
 
 /** Open string union: documented values autocomplete, new Meta values still type-check. */
 declare const __openStringBrand: unique symbol;
@@ -52,7 +53,7 @@ export type WhatsAppInboundMessage = {
   reaction?: { message_id?: string; emoji?: string };
   button?: { payload?: string; text?: string };
   interactive?: JsonObject;
-  order?: JsonObject;
+  order?: WhatsAppInboundOrder;
   system?: JsonObject;
   edit?: JsonObject;
   revoke?: JsonObject;
@@ -62,7 +63,11 @@ export type WhatsAppInboundMessage = {
 
 export type WhatsAppMessageStatus = {
   id: string;
-  status: 'sent' | 'delivered' | 'read' | 'failed' | 'played' | OpenString;
+  /** `payment` for payment notifications (then `captured` or `pending`), otherwise the message status. */
+  type?: 'payment' | OpenString;
+  status: 'sent' | 'delivered' | 'read' | 'failed' | 'played' | 'captured' | 'pending' | OpenString;
+  /** Present when `type` is `payment`. */
+  payment?: WhatsAppPaymentStatusPayload;
   timestamp?: string;
   recipient_id?: string;
   recipient_user_id?: string;

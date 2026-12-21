@@ -24,6 +24,7 @@ import type {
 } from './WhatsAppWebhookValues.js';
 
 export * from './WhatsAppWebhookValues.js';
+export * from './WhatsAppWebhookCommerceTypes.js';
 
 /** Webhook `field` value for each typed change (see `contracts/webhook-fields.md`). */
 export type WhatsAppWebhookFieldValueMap = {

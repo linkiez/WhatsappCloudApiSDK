@@ -31,7 +31,7 @@ await client.sendTextMessage({
 ## Versão da Graph API
 
 `apiVersion` é **obrigatório** em todos os clientes (`WhatsAppClient`, `WhatsAppManagementClient`,
-`WhatsAppMediaClient`, `WhatsAppBlockClient`, `WhatsAppGroupsClient`, `WhatsAppCallingClient`); o SDK não assume versão padrão. Use
+`WhatsAppMediaClient`, `WhatsAppBlockClient`, `WhatsAppGroupsClient`, `WhatsAppCallingClient`, `WhatsAppCatalogClient`); o SDK não assume versão padrão. Use
 `WHATSAPP_GRAPH_API_DEFAULT_VERSION` (`v27.0`) como valor de referência e
 `getGraphApiVersionStatus(version)` para saber se uma versão expirou ou quando expira
 (`WHATSAPP_GRAPH_API_EXPIRY` é uma tabela estática, mantida a partir do changelog da Graph API).
