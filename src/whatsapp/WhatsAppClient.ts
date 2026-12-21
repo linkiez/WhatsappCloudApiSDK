@@ -118,6 +118,35 @@ export class WhatsAppClient extends WhatsAppPhoneBase {
     return { providerMessageId: result.providerMessageId, raw: result.raw };
   }
 
+  /**
+   * Marks an inbound message as read.
+   *
+   * @param messageId - Id (`wamid...`) of the inbound message
+   * @returns The raw API response
+   * @throws {WhatsAppValidationError} When `messageId` is blank
+   * @throws {WhatsAppApiError} When the Graph API returns a non-2xx response
+   */
+  async markRead(messageId: string): Promise<WhatsAppSendMessageResult> {
+    return this.sendMessage({ type: 'mark_as_read', message_id: messageId });
+  }
+
+  /**
+   * Marks an inbound message as read and shows the typing indicator to the contact. The indicator disappears
+   * after 25 seconds or when the business replies.
+   *
+   * @param messageId - Id (`wamid...`) of the inbound message
+   * @returns The raw API response
+   * @throws {WhatsAppValidationError} When `messageId` is blank
+   * @throws {WhatsAppApiError} When the Graph API returns a non-2xx response
+   */
+  async typingIndicator(messageId: string): Promise<WhatsAppSendMessageResult> {
+    return this.sendMessage({
+      type: 'mark_as_read',
+      message_id: messageId,
+      typingIndicator: { type: 'text' },
+    });
+  }
+
   private buildSendMessageBody(
     params: WhatsAppSendMessageParams,
     messagingProduct: WhatsAppMessagingProduct,
