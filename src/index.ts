@@ -1,3 +1,4 @@
+export * from './webhooks/index.js';
 export * from './whatsapp/graphApiVersion.js';
 export * from './whatsapp/WhatsAppErrors.js';
 export * from './whatsapp/WhatsAppRequest.js';
