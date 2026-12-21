@@ -40,7 +40,7 @@ describe('WhatsAppManagementClient', () => {
 
     const client = new WhatsAppManagementClient({
       accessToken: 'token',
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       requestFn,
     });
 
@@ -60,7 +60,7 @@ describe('WhatsAppManagementClient', () => {
     ]);
 
     expect(calls[0]?.url).toBe(
-      'https://graph.facebook.com/v20.0/102290129340398/message_templates?fields=name%2Ccategory%2Cstatus&limit=5',
+      'https://graph.facebook.com/v27.0/102290129340398/message_templates?fields=name%2Ccategory%2Cstatus&limit=5',
     );
     expect(calls[0]?.init.headers?.Authorization).toBe('Bearer token');
   });
@@ -80,7 +80,7 @@ describe('WhatsAppManagementClient', () => {
 
     const client = new WhatsAppManagementClient({
       accessToken: 'token',
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       requestFn,
     });
 
@@ -100,7 +100,7 @@ describe('WhatsAppManagementClient', () => {
   });
 
   it('should throw WhatsAppValidationError when WABA id is missing', async () => {
-    const client = new WhatsAppManagementClient({ accessToken: 'token' });
+    const client = new WhatsAppManagementClient({ accessToken: 'token', apiVersion: 'v27.0' });
 
     await expect(
       client.listMessageTemplates({
@@ -125,7 +125,7 @@ describe('WhatsAppManagementClient', () => {
 
     const client = new WhatsAppManagementClient({
       accessToken: 'token',
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       requestFn,
     });
 
@@ -142,7 +142,7 @@ describe('WhatsAppManagementClient', () => {
     if (!firstCall) throw new Error('missing request call');
 
     expect(firstCall.url).toBe(
-      'https://graph.facebook.com/v20.0/102290129340398/message_templates',
+      'https://graph.facebook.com/v27.0/102290129340398/message_templates',
     );
     expect(firstCall.init.method).toBe('POST');
     expect(firstCall.init.headers?.Authorization).toBe('Bearer token');
@@ -172,7 +172,7 @@ describe('WhatsAppManagementClient', () => {
 
     const client = new WhatsAppManagementClient({
       accessToken: 'token',
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       requestFn,
     });
 
@@ -189,9 +189,9 @@ describe('WhatsAppManagementClient', () => {
     if (!firstCall || !secondCall) throw new Error('missing request calls');
 
     expect(firstCall.url).toBe(
-      'https://graph.facebook.com/v20.0/102290129340398/message_templates?fields=id%2Cname&limit=1&name=reservation_confirmation',
+      'https://graph.facebook.com/v27.0/102290129340398/message_templates?fields=id%2Cname&limit=1&name=reservation_confirmation',
     );
-    expect(secondCall.url).toBe('https://graph.facebook.com/v20.0/999999');
+    expect(secondCall.url).toBe('https://graph.facebook.com/v27.0/999999');
     expect(secondCall.init.method).toBe('POST');
     expect(JSON.parse(String(secondCall.init.body))).toEqual({
       category: 'MARKETING',
@@ -208,7 +208,7 @@ describe('WhatsAppManagementClient', () => {
 
     const client = new WhatsAppManagementClient({
       accessToken: 'token',
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       requestFn,
     });
 
@@ -218,7 +218,7 @@ describe('WhatsAppManagementClient', () => {
     expect(calls).toHaveLength(1);
     const firstCall = calls[0];
     if (!firstCall) throw new Error('missing request call');
-    expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/123456');
+    expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/123456');
     expect(firstCall.init.method).toBe('DELETE');
   });
 
@@ -244,7 +244,7 @@ describe('WhatsAppManagementClient', () => {
 
     const client = new WhatsAppManagementClient({
       accessToken: 'token',
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       requestFn,
     });
 
@@ -276,7 +276,7 @@ describe('WhatsAppManagementClient', () => {
 
     const client = new WhatsAppManagementClient({
       accessToken: 'token',
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       requestFn,
     });
 

@@ -5,7 +5,7 @@ import {
   readJsonSafely,
   type WhatsAppRequestFn,
 } from './WhatsAppRequest.js';
-import { buildGraphUrl, isNonEmptyString, joinPath } from './whatsAppUtils.js';
+import { buildGraphUrl, isNonEmptyString, joinPath, requireApiVersion } from './whatsAppUtils.js';
 
 export type WhatsAppAdvancedConfig = {
   enabled?: boolean;
@@ -15,7 +15,8 @@ export type WhatsAppAdvancedConfig = {
 
 export type WhatsAppAdvancedClientOptions = {
   accessToken: string;
-  apiVersion?: string;
+  /** Graph API version (required), e.g. `WHATSAPP_GRAPH_API_DEFAULT_VERSION`. */
+  apiVersion: string;
   baseUrl?: string;
   requestFn?: WhatsAppRequestFn;
   advanced?: WhatsAppAdvancedConfig;
@@ -106,9 +107,7 @@ export default class WhatsAppAdvancedClient {
     }
 
     this.accessToken = options.accessToken;
-    this.apiVersion = isNonEmptyString(options.apiVersion)
-      ? options.apiVersion
-      : 'v20.0';
+    this.apiVersion = requireApiVersion(options.apiVersion);
     this.baseUrl = isNonEmptyString(options.baseUrl)
       ? options.baseUrl
       : 'https://graph.facebook.com';

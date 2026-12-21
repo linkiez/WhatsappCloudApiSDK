@@ -26,7 +26,7 @@ describe('WhatsAppClient', () => {
       });
 
     const client = new WhatsAppClient({
-      apiVersion: 'v21.0',
+      apiVersion: 'v27.0',
       phoneNumberId: '123',
       accessToken: 'token',
       requestFn,
@@ -52,7 +52,7 @@ describe('WhatsAppClient', () => {
     };
 
     const client = new WhatsAppClient({
-      apiVersion: 'v21.0',
+      apiVersion: 'v27.0',
       phoneNumberId: '123',
       accessToken: 'token',
       requestFn,
@@ -80,7 +80,7 @@ describe('WhatsAppClient', () => {
       createMockResponse(500, { error: { message: 'fail' } });
 
     const client = new WhatsAppClient({
-      apiVersion: 'v21.0',
+      apiVersion: 'v27.0',
       phoneNumberId: '123',
       accessToken: 'token',
       requestFn,

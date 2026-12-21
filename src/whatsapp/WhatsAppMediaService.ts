@@ -9,12 +9,13 @@ import {
     readJsonSafely,
     type WhatsAppRequestFn,
 } from './WhatsAppRequest.js';
-import { buildGraphUrl, isNonEmptyString } from './whatsAppUtils.js';
+import { buildGraphUrl, isNonEmptyString, requireApiVersion } from './whatsAppUtils.js';
 
 export type WhatsAppMediaClientOptions = {
   accessToken: string;
   phoneNumberId: string;
-  apiVersion?: string;
+  /** Graph API version (required), e.g. `WHATSAPP_GRAPH_API_DEFAULT_VERSION`. */
+  apiVersion: string;
   baseUrl?: string;
   requestFn?: WhatsAppRequestFn;
 };
@@ -55,9 +56,7 @@ export default class WhatsAppMediaClient {
 
     this.accessToken = options.accessToken;
     this.phoneNumberId = options.phoneNumberId;
-    this.apiVersion = isNonEmptyString(options.apiVersion)
-      ? options.apiVersion
-      : 'v20.0';
+    this.apiVersion = requireApiVersion(options.apiVersion);
     this.baseUrl = isNonEmptyString(options.baseUrl)
       ? options.baseUrl
       : 'https://graph.facebook.com';

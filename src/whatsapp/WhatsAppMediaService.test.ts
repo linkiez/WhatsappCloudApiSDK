@@ -36,7 +36,7 @@ describe('WhatsAppMediaClient', () => {
     const client = new WhatsAppMediaClient({
       accessToken: 'token',
       phoneNumberId: '123',
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       requestFn,
     });
 
@@ -47,7 +47,7 @@ describe('WhatsAppMediaClient', () => {
     });
 
     expect(result.mediaId).toBe('media.1');
-    expect(calls[0]?.url).toBe('https://graph.facebook.com/v20.0/123/media');
+    expect(calls[0]?.url).toBe('https://graph.facebook.com/v27.0/123/media');
     expect(calls[0]?.init.method).toBe('POST');
     expect(calls[0]?.init.headers?.Authorization).toBe('Bearer token');
   });
@@ -59,7 +59,7 @@ describe('WhatsAppMediaClient', () => {
     const client = new WhatsAppMediaClient({
       accessToken: 'token',
       phoneNumberId: '123',
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       requestFn,
     });
 
@@ -74,7 +74,7 @@ describe('WhatsAppMediaClient', () => {
     const client = new WhatsAppMediaClient({
       accessToken: 'token',
       phoneNumberId: '123',
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       requestFn,
     });
 
@@ -95,13 +95,13 @@ describe('WhatsAppMediaClient', () => {
     const client = new WhatsAppMediaClient({
       accessToken: 'token',
       phoneNumberId: '123',
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       requestFn,
     });
 
     await client.deleteMedia({ mediaId: 'media.1' });
 
-    expect(calls[0]?.url).toBe('https://graph.facebook.com/v20.0/media.1');
+    expect(calls[0]?.url).toBe('https://graph.facebook.com/v27.0/media.1');
     expect(calls[0]?.init.method).toBe('DELETE');
     expect(calls[0]?.init.headers?.Authorization).toBe('Bearer token');
   });

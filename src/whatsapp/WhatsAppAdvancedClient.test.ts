@@ -28,7 +28,7 @@ describe('WhatsAppAdvancedClient', () => {
     };
 
     const client = new WhatsAppAdvancedClient({
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       accessToken: 'token',
       advanced: {
         enabled: true,
@@ -45,13 +45,13 @@ describe('WhatsAppAdvancedClient', () => {
     });
 
     expect(result.raw).toEqual({ ok: true });
-    expect(calls[0]?.url).toContain('/v20.0/whatsapp_business_accounts/123/groups');
+    expect(calls[0]?.url).toContain('/v27.0/whatsapp_business_accounts/123/groups');
     expect(calls[0]?.init.headers?.Authorization).toBe('Bearer token');
   });
 
   it('should throw when advanced is disabled', async () => {
     const client = new WhatsAppAdvancedClient({
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       accessToken: 'token',
       advanced: {
         enabled: false,

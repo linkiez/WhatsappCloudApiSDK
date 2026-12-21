@@ -6,7 +6,7 @@ import {
   readJsonSafely,
   type WhatsAppRequestFn,
 } from './WhatsAppRequest.js';
-import { buildGraphUrl, isNonEmptyString } from './whatsAppUtils.js';
+import { buildGraphUrl, isNonEmptyString, requireApiVersion } from './whatsAppUtils.js';
 
 export type WhatsAppClientOptions = {
   accessToken: string;
@@ -232,15 +232,12 @@ export class WhatsAppClient {
     if (!isNonEmptyString(options?.accessToken)) {
       throw new WhatsAppValidationError('WhatsApp accessToken is required');
     }
-    if (!isNonEmptyString(options?.apiVersion)) {
-      throw new WhatsAppValidationError('WhatsApp apiVersion is required');
-    }
     if (!isNonEmptyString(options?.phoneNumberId)) {
       throw new WhatsAppValidationError('WhatsApp phoneNumberId is required');
     }
 
     this.accessToken = options.accessToken;
-    this.apiVersion = options.apiVersion;
+    this.apiVersion = requireApiVersion(options.apiVersion);
     this.phoneNumberId = options.phoneNumberId;
     this.baseUrl = isNonEmptyString(options.baseUrl)
       ? options.baseUrl

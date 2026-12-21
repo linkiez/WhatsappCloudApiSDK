@@ -1,4 +1,5 @@
 import type { JsonValue } from './Json.js';
+import { WhatsAppValidationError } from './WhatsAppErrors.js';
 
 export function isNonEmptyString(value: JsonValue | undefined): value is string {
   return typeof value === 'string' && value.trim().length > 0;
@@ -46,4 +47,19 @@ export function buildGraphUrl(
 
   const queryString = params.toString();
   return queryString ? `${url}?${queryString}` : url;
+}
+
+/**
+ * Validates the Graph API version supplied by the caller. The SDK has no implicit default so that the
+ * version in use is always an explicit, auditable decision (see `WHATSAPP_GRAPH_API_DEFAULT_VERSION`).
+ *
+ * @param apiVersion - Version such as `v27.0`
+ * @returns The same version when it is a non-empty string
+ * @throws {WhatsAppValidationError} When the version is missing or blank
+ */
+export function requireApiVersion(apiVersion: JsonValue | undefined): string {
+  if (!isNonEmptyString(apiVersion)) {
+    throw new WhatsAppValidationError('WhatsApp apiVersion is required');
+  }
+  return apiVersion;
 }

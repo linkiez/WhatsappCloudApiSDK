@@ -6,7 +6,7 @@ import {
   readJsonSafely,
   type WhatsAppRequestFn,
 } from './WhatsAppRequest.js';
-import { buildGraphUrl, isNonEmptyString } from './whatsAppUtils.js';
+import { buildGraphUrl, isNonEmptyString, requireApiVersion } from './whatsAppUtils.js';
 
 declare const __whatsAppStringBrand: unique symbol;
 type WhatsAppExtensibleString = string & { readonly [__whatsAppStringBrand]: never };
@@ -40,7 +40,8 @@ export type WhatsAppMessageTemplate = {
 
 export type WhatsAppManagementClientOptions = {
   accessToken: string;
-  apiVersion?: string;
+  /** Graph API version (required), e.g. `WHATSAPP_GRAPH_API_DEFAULT_VERSION`. */
+  apiVersion: string;
   baseUrl?: string;
   requestFn?: WhatsAppRequestFn;
 };
@@ -101,9 +102,7 @@ export default class WhatsAppManagementClient {
     }
   
     this.accessToken = options.accessToken;
-    this.apiVersion = isNonEmptyString(options.apiVersion)
-      ? options.apiVersion
-      : 'v20.0';
+    this.apiVersion = requireApiVersion(options.apiVersion);
     this.baseUrl = isNonEmptyString(options.baseUrl)
       ? options.baseUrl
       : 'https://graph.facebook.com';

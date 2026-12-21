@@ -11,10 +11,13 @@ yarn add @linkiez/whatsapp-cloud-api-sdk
 ## Uso
 
 ```ts
-import { WhatsAppClient } from '@linkiez/whatsapp-cloud-api-sdk';
+import {
+  WHATSAPP_GRAPH_API_DEFAULT_VERSION,
+  WhatsAppClient,
+} from '@linkiez/whatsapp-cloud-api-sdk';
 
 const client = new WhatsAppClient({
-  apiVersion: 'v21.0',
+  apiVersion: WHATSAPP_GRAPH_API_DEFAULT_VERSION,
   phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID!,
   accessToken: process.env.WHATSAPP_ACCESS_TOKEN!,
 });
@@ -23,6 +26,18 @@ await client.sendTextMessage({
   to: '5511999999999',
   text: 'Olá!',
 });
+```
+
+## Versão da Graph API
+
+`apiVersion` é **obrigatório** em todos os clientes (`WhatsAppClient`, `WhatsAppManagementClient`,
+`WhatsAppMediaClient`, `WhatsAppAdvancedClient`); o SDK não assume versão padrão. Use
+`WHATSAPP_GRAPH_API_DEFAULT_VERSION` (`v27.0`) como valor de referência e
+`getGraphApiVersionStatus(version)` para saber se uma versão expirou ou quando expira
+(`WHATSAPP_GRAPH_API_EXPIRY` é uma tabela estática, mantida a partir do changelog da Graph API).
+
+```ts
+const { expired, daysUntilExpiry } = getGraphApiVersionStatus('v21.0');
 ```
 
 ## Scripts

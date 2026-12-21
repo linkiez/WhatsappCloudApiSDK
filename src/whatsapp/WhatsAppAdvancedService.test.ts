@@ -34,7 +34,7 @@ describe('WhatsAppAdvancedClient', () => {
   it('should throw when advanced is disabled', async () => {
     const client = new WhatsAppAdvancedClient({
       accessToken: 'token',
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       advanced: { enabled: false, groupsBasePath: 'phone_123' },
       requestFn: async () => {
         throw new Error('should not call');
@@ -49,7 +49,7 @@ describe('WhatsAppAdvancedClient', () => {
   it('should throw when enabled but groupsBasePath is missing', async () => {
     const client = new WhatsAppAdvancedClient({
       accessToken: 'token',
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       advanced: { enabled: true },
       requestFn: async () => {
         throw new Error('should not call');
@@ -67,7 +67,7 @@ describe('WhatsAppAdvancedClient', () => {
 
     const client = new WhatsAppAdvancedClient({
       accessToken: 'token',
-      apiVersion: 'v20.0',
+      apiVersion: 'v27.0',
       advanced: { enabled: true, groupsBasePath: 'phone_123' },
       requestFn,
     });
@@ -84,7 +84,7 @@ describe('WhatsAppAdvancedClient', () => {
     const firstCall = calls[0];
     if (!firstCall) throw new Error('Expected requestFn to be called');
 
-    expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/phone_123/groups?limit=10');
+    expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/phone_123/groups?limit=10');
     expect(firstCall.init.method).toBe('GET');
     expect(firstCall.init.headers?.Authorization).toBe('Bearer token');
   });
@@ -93,7 +93,7 @@ describe('WhatsAppAdvancedClient', () => {
     const makeClient = (requestFn: WhatsAppRequestFn) =>
       new WhatsAppAdvancedClient({
         accessToken: 'token',
-        apiVersion: 'v20.0',
+        apiVersion: 'v27.0',
         advanced: { enabled: true, groupsBasePath: 'phone_123' },
         requestFn,
       });
@@ -116,7 +116,7 @@ describe('WhatsAppAdvancedClient', () => {
       const firstCall = calls[0];
       if (!firstCall) throw new Error('Expected requestFn to be called');
 
-      expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/phone_123/groups');
+      expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/phone_123/groups');
       if (typeof firstCall.init.body !== 'string') {
         throw new TypeError('Expected JSON request body');
       }
@@ -143,7 +143,7 @@ describe('WhatsAppAdvancedClient', () => {
       const firstCall = calls[0];
       if (!firstCall) throw new Error('Expected requestFn to be called');
 
-      expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/phone_123/groups?limit=10');
+      expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/phone_123/groups?limit=10');
       expect(firstCall.init.method).toBe('GET');
     });
 
@@ -165,7 +165,7 @@ describe('WhatsAppAdvancedClient', () => {
       const firstCall = calls[0];
       if (!firstCall) throw new Error('Expected requestFn to be called');
 
-      expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/group_1?fields=subject%2Cdescription');
+      expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/group_1?fields=subject%2Cdescription');
     });
 
     it('should get invite link via GET /{GROUP_ID}/invite_link', async () => {
@@ -182,7 +182,7 @@ describe('WhatsAppAdvancedClient', () => {
       const firstCall = calls[0];
       if (!firstCall) throw new Error('Expected requestFn to be called');
 
-      expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/group_1/invite_link');
+      expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/group_1/invite_link');
     });
 
     it('should reset invite link via POST /{GROUP_ID}/invite_link', async () => {
@@ -197,7 +197,7 @@ describe('WhatsAppAdvancedClient', () => {
       const firstCall = calls[0];
       if (!firstCall) throw new Error('Expected requestFn to be called');
 
-      expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/group_1/invite_link');
+      expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/group_1/invite_link');
       if (typeof firstCall.init.body !== 'string') {
         throw new TypeError('Expected JSON request body');
       }
@@ -219,7 +219,7 @@ describe('WhatsAppAdvancedClient', () => {
       const firstCall = calls[0];
       if (!firstCall) throw new Error('Expected requestFn to be called');
 
-      expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/group_1/join_requests');
+      expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/group_1/join_requests');
     });
 
     it('should approve join requests via POST /{GROUP_ID}/join_requests', async () => {
@@ -239,7 +239,7 @@ describe('WhatsAppAdvancedClient', () => {
       const firstCall = calls[0];
       if (!firstCall) throw new Error('Expected requestFn to be called');
 
-      expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/group_1/join_requests');
+      expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/group_1/join_requests');
       expect(firstCall.init.method).toBe('POST');
       if (typeof firstCall.init.body !== 'string') {
         throw new TypeError('Expected JSON request body');
@@ -294,7 +294,7 @@ describe('WhatsAppAdvancedClient', () => {
       const firstCall = calls[0];
       if (!firstCall) throw new Error('Expected requestFn to be called');
 
-      expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/group_1/participants');
+      expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/group_1/participants');
       if (typeof firstCall.init.body !== 'string') {
         throw new TypeError('Expected JSON request body');
       }
@@ -317,7 +317,7 @@ describe('WhatsAppAdvancedClient', () => {
       const firstCall = calls[0];
       if (!firstCall) throw new Error('Expected requestFn to be called');
 
-      expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/group_1');
+      expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/group_1');
       expect(firstCall.init.method).toBe('DELETE');
     });
 
@@ -355,7 +355,7 @@ describe('WhatsAppAdvancedClient', () => {
         const firstCall = calls[0];
         if (!firstCall) throw new Error('Expected requestFn to be called');
 
-        expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/phone_123/messages');
+        expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/phone_123/messages');
         if (typeof firstCall.init.body !== 'string') {
           throw new TypeError('Expected JSON request body');
         }
@@ -375,7 +375,7 @@ describe('WhatsAppAdvancedClient', () => {
     const makeClient = (requestFn: WhatsAppRequestFn) =>
       new WhatsAppAdvancedClient({
         accessToken: 'token',
-        apiVersion: 'v20.0',
+        apiVersion: 'v27.0',
         advanced: { enabled: true, callingBasePath: 'phone_123' },
         requestFn,
       });
@@ -395,7 +395,7 @@ describe('WhatsAppAdvancedClient', () => {
       const firstCall = calls[0];
       if (!firstCall) throw new Error('Expected requestFn to be called');
 
-      expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/phone_123/calls');
+      expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/phone_123/calls');
       if (typeof firstCall.init.body !== 'string') {
         throw new TypeError('Expected JSON request body');
       }
@@ -444,7 +444,7 @@ describe('WhatsAppAdvancedClient', () => {
         const firstCall = calls[0];
         if (!firstCall) throw new Error('Expected requestFn to be called');
 
-        expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/phone_123/calls');
+        expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/phone_123/calls');
         if (typeof firstCall.init.body !== 'string') {
           throw new TypeError('Expected JSON request body');
         }
@@ -468,7 +468,7 @@ describe('WhatsAppAdvancedClient', () => {
       if (!firstCall) throw new Error('Expected requestFn to be called');
 
       expect(firstCall.url).toBe(
-        'https://graph.facebook.com/v20.0/phone_123/settings?include_sip_credentials=true',
+        'https://graph.facebook.com/v27.0/phone_123/settings?include_sip_credentials=true',
       );
     });
 
@@ -486,7 +486,7 @@ describe('WhatsAppAdvancedClient', () => {
       const firstCall = calls[0];
       if (!firstCall) throw new Error('Expected requestFn to be called');
 
-      expect(firstCall.url).toBe('https://graph.facebook.com/v20.0/phone_123/settings');
+      expect(firstCall.url).toBe('https://graph.facebook.com/v27.0/phone_123/settings');
       if (typeof firstCall.init.body !== 'string') {
         throw new TypeError('Expected JSON request body');
       }
