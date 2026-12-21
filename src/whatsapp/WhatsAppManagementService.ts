@@ -1,12 +1,19 @@
 import type { JsonValue } from './Json.js';
 import { isJsonArray, isJsonObject } from './Json.js';
-import { WhatsAppApiError, WhatsAppValidationError } from './WhatsAppErrors.js';
-import {
-  defaultRequestFn,
-  readJsonSafely,
-  type WhatsAppRequestFn,
-} from './WhatsAppRequest.js';
-import { buildGraphUrl, isNonEmptyString, requireApiVersion } from './whatsAppUtils.js';
+import { WhatsAppValidationError } from './WhatsAppErrors.js';
+import { WhatsAppManagementAccountStateClient } from './WhatsAppManagementAccountStateClient.js';
+import type {
+  GetWabaFieldsParams,
+  GetWabaFieldsResult,
+  ListMessageTemplatesResult,
+  ListPhoneNumbersParams,
+  ListPhoneNumbersResult,
+  MessageTemplateSummary,
+  PhoneNumberSummary,
+} from './WhatsAppManagementTypes.js';
+import { buildGraphUrl, isNonEmptyString } from './whatsAppUtils.js';
+
+export type * from './WhatsAppManagementTypes.js';
 
 declare const __whatsAppStringBrand: unique symbol;
 type WhatsAppExtensibleString = string & { readonly [__whatsAppStringBrand]: never };
@@ -36,14 +43,6 @@ export type WhatsAppMessageTemplate = {
   category?: WhatsAppTemplateCategory;
   status?: WhatsAppTemplateStatus;
   components: WhatsAppMessageTemplateComponent[];
-};
-
-export type WhatsAppManagementClientOptions = {
-  accessToken: string;
-  /** Graph API version (required), e.g. `WHATSAPP_GRAPH_API_DEFAULT_VERSION`. */
-  apiVersion: string;
-  baseUrl?: string;
-  requestFn?: WhatsAppRequestFn;
 };
 
 export type ListMessageTemplatesParams = {
@@ -80,62 +79,7 @@ export type DeleteMessageTemplateResult = {
   raw: JsonValue | undefined;
 };
 
-export type ListPhoneNumbersParams = {
-  wabaId: string;
-  fields?: string[];
-};
-
-export type GetWabaFieldsParams = {
-   wabaId: string;
-   fields: string[];
- };
-
-export default class WhatsAppManagementClient {
-  private readonly accessToken: string;
-  private readonly apiVersion: string;
-  private readonly baseUrl: string;
-  private readonly requestFn: WhatsAppRequestFn;
-  
-  constructor(options: WhatsAppManagementClientOptions) {
-    if (!isNonEmptyString(options?.accessToken)) {
-      throw new WhatsAppValidationError('WhatsApp accessToken is required');
-    }
-  
-    this.accessToken = options.accessToken;
-    this.apiVersion = requireApiVersion(options.apiVersion);
-    this.baseUrl = isNonEmptyString(options.baseUrl)
-      ? options.baseUrl
-      : 'https://graph.facebook.com';
-    this.requestFn = options.requestFn ?? defaultRequestFn;
-  }
-
-  private async requestJson(
-    url: string,
-    init: { method: string; body?: JsonValue },
-  ): Promise<JsonValue | undefined> {
-    const body = init.body === undefined ? undefined : JSON.stringify(init.body);
-
-    const response = await this.requestFn(url, {
-      method: init.method,
-      headers: {
-        Authorization: `Bearer ${this.accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      body,
-    });
-  
-    const responseBody = await readJsonSafely(response.body);
-  
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw new WhatsAppApiError('WhatsApp Graph API request failed', {
-        statusCode: response.statusCode,
-        raw: responseBody,
-      });
-    }
-  
-    return responseBody;
-  }
-
+export default class WhatsAppManagementClient extends WhatsAppManagementAccountStateClient {
   private static parsePaging(
     raw: JsonValue | undefined,
   ):
@@ -473,37 +417,4 @@ export default class WhatsAppManagementClient {
   
     return { raw: body };
   }
-
 }
-
-export type MessageTemplateSummary = {
-  id?: string;
-  name?: string;
-  category?: string;
-  status?: string;
-};
-
-export type ListMessageTemplatesResult = {
-  templates: MessageTemplateSummary[];
-  paging?: {
-    cursors?: { before?: string; after?: string };
-    next?: string;
-  };
-  raw: JsonValue | undefined;
-};
-
-export type PhoneNumberSummary = {
-  id?: string;
-  displayPhoneNumber?: string;
-  verifiedName?: string;
-  status?: string;
-};
-
-export type ListPhoneNumbersResult = {
-  phoneNumbers: PhoneNumberSummary[];
-  raw: JsonValue | undefined;
-};
-
-export type GetWabaFieldsResult = {
-  raw: JsonValue | undefined;
-};
