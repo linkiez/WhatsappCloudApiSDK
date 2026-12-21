@@ -1,5 +1,7 @@
 import type { JsonValue } from './Json.js';
 import { isJsonObject } from './Json.js';
+import type { WhatsAppRequestFn, WhatsAppRequestInit } from './WhatsAppRequest.js';
+import { readJsonSafely } from './WhatsAppRequest.js';
 
 export type WhatsAppRetryConfig = {
   maxAttempts: number;
@@ -88,4 +90,82 @@ export function getWhatsAppRetryConfig(
   overrides: Partial<WhatsAppRetryConfig> = {},
 ): WhatsAppRetryConfig {
   return { ...DEFAULT_RETRY_CONFIG, ...overrides };
+}
+
+const TRANSIENT_NETWORK_CODES = new Set([
+  'ECONNRESET',
+  'ECONNREFUSED',
+  'ETIMEDOUT',
+  'EAI_AGAIN',
+  'EPIPE',
+  'ENOTFOUND',
+]);
+
+function isTransientNetworkError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const code = (error as { code?: unknown }).code;
+  if (typeof code !== 'string') return false;
+  return TRANSIENT_NETWORK_CODES.has(code) || code.startsWith('UND_ERR_');
+}
+
+export type PostWithRetryOptions = {
+  /** Retry configuration overrides (attempts and backoff). */
+  retry?: Partial<WhatsAppRetryConfig>;
+  /** Replaces the default `sleep` (useful for tests). */
+  sleepFn?: (delayMs: number) => Promise<void>;
+};
+
+export type PostWithRetryResult = {
+  statusCode: number;
+  body: JsonValue | undefined;
+  /** Number of requests made (1 = no retry). */
+  attempts: number;
+};
+
+/**
+ * Sends a request retrying only throttling (HTTP 429 / code 131056), 5xx and transient network errors,
+ * with exponential backoff. Client errors (4xx) are returned on the first attempt.
+ *
+ * The final response is returned even when it is still retryable, so the caller decides how to map it to
+ * an error. A transient network error on the last attempt is rethrown. Non-transient errors are never retried.
+ * Retrying a non-idempotent POST can duplicate a message when the server processed the first attempt, so use it
+ * only where the caller accepts that risk.
+ *
+ * @param requestFn - HTTP function used to perform the request
+ * @param url - Full request URL
+ * @param init - Request init (method, headers, body)
+ * @param options - Retry and sleep overrides (optional)
+ * @returns Final status code, parsed body and attempts made
+ * @throws The underlying error when it is not transient or attempts are exhausted
+ */
+export async function postWithRetry(
+  requestFn: WhatsAppRequestFn,
+  url: string,
+  init: WhatsAppRequestInit,
+  options: PostWithRetryOptions = {},
+): Promise<PostWithRetryResult> {
+  const config = getWhatsAppRetryConfig(options.retry);
+  const sleepFn = options.sleepFn ?? sleep;
+
+  for (let attempt = 1; ; attempt += 1) {
+    const isLast = attempt >= config.maxAttempts;
+
+    let statusCode: number;
+    let body: JsonValue | undefined;
+    try {
+      const response = await requestFn(url, init);
+      statusCode = response.statusCode;
+      body = await readJsonSafely(response.body);
+    } catch (error) {
+      if (isLast || !isTransientNetworkError(error)) throw error;
+      await sleepFn(calculateBackoffMs(attempt, config));
+      continue;
+    }
+
+    const ok = statusCode >= 200 && statusCode < 300;
+    if (ok || isLast || !isWhatsAppRetryableError(statusCode, body)) {
+      return { statusCode, body, attempts: attempt };
+    }
+    await sleepFn(calculateBackoffMs(attempt, config));
+  }
 }
