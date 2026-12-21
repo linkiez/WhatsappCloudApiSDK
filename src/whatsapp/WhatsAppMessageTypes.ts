@@ -32,6 +32,17 @@ export type WhatsAppTemplateMessageParams = WhatsAppSendMessageBase & {
   };
 };
 
+/**
+ * Template message sent through the Marketing Messages API (`/marketing_messages`). The maximum price of the
+ * template is set on the template itself (`optimization_spec`); `bidSpec` only scales it per message.
+ */
+export type WhatsAppMarketingMessageParams = Omit<WhatsAppTemplateMessageParams, 'type' | 'recipientType'> & {
+  /** Multiplier over the template bid for this message. Must be greater than zero (Meta default: 1). */
+  bidSpec?: { perMessageBidMultiplier: number };
+  /** Shares message activity (delivery and read events) with Meta to improve optimisation. */
+  messageActivitySharing?: boolean;
+};
+
 export type WhatsAppMediaRef = { id: string } | { link: string };
 
 export type WhatsAppImageMessageParams = WhatsAppSendMessageBase & {

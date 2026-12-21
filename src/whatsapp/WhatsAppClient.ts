@@ -1,7 +1,8 @@
 import type { JsonValue } from './Json.js';
-import { isJsonArray, isJsonObject } from './Json.js';
+import { isJsonArray, isJsonObject, type JsonObject } from './Json.js';
 import { WhatsAppApiError, WhatsAppValidationError } from './WhatsAppErrors.js';
 import type {
+  WhatsAppMarketingMessageParams,
   WhatsAppMessagingProduct,
   WhatsAppSendMessageBase,
   WhatsAppSendMessageParams,
@@ -25,11 +26,39 @@ export class WhatsAppClient extends WhatsAppPhoneBase {
     const messagingProduct: WhatsAppMessagingProduct =
       (params as WhatsAppSendMessageBase).messagingProduct ?? 'whatsapp';
 
-    const raw = await this.requestJson(this.phoneUrl('messages'), {
-      method: 'POST',
-      body: this.buildSendMessageBody(params, messagingProduct),
-    });
+    return this.post('messages', this.buildSendMessageBody(params, messagingProduct));
+  }
 
+  /**
+   * Sends a template message through the Marketing Messages API (`/marketing_messages`).
+   * A BSUID `recipient` is refused by Meta (error 131062) for templates with a maximum price.
+   *
+   * @param params - Recipient, template and optional send-time bid multiplier
+   * @returns The raw API response plus `providerMessageId` when available
+   * @throws {WhatsAppValidationError} When the recipient is missing or the multiplier is not positive
+   * @throws {WhatsAppApiError} When the Graph API returns a non-2xx response
+   */
+  async sendMarketingMessage(params: WhatsAppMarketingMessageParams): Promise<WhatsAppSendMessageResult> {
+    const multiplier = params?.bidSpec?.perMessageBidMultiplier;
+    if (params?.bidSpec && !(typeof multiplier === 'number' && multiplier > 0)) {
+      throw new WhatsAppValidationError('WhatsApp perMessageBidMultiplier must be greater than zero');
+    }
+
+    const { bidSpec, messageActivitySharing, ...template } = params;
+    const body = this.buildSendMessageBody(
+      { ...template, type: 'template', recipientType: 'individual' },
+      template.messagingProduct ?? 'whatsapp',
+    );
+
+    return this.post('marketing_messages', {
+      ...body,
+      ...(bidSpec ? { bid_spec: { per_message_bid_multiplier: bidSpec.perMessageBidMultiplier } } : {}),
+      ...(messageActivitySharing === undefined ? {} : { message_activity_sharing: messageActivitySharing }),
+    });
+  }
+
+  private async post(edge: string, body: JsonObject): Promise<WhatsAppSendMessageResult> {
+    const raw = await this.requestJson(this.phoneUrl(edge), { method: 'POST', body });
     return { providerMessageId: extractProviderMessageId(raw), raw };
   }
 
@@ -150,7 +179,7 @@ export class WhatsAppClient extends WhatsAppPhoneBase {
   private buildSendMessageBody(
     params: WhatsAppSendMessageParams,
     messagingProduct: WhatsAppMessagingProduct,
-  ): JsonValue {
+  ): JsonObject {
     if (params.type === 'mark_as_read') {
       if (!isNonEmptyString(params.message_id)) {
         throw new WhatsAppValidationError('WhatsApp message_id is required');
