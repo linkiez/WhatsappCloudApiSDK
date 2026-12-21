@@ -1,6 +1,6 @@
 import { isJsonArray, isJsonObject } from './Json.js';
 import { WhatsAppValidationError } from './WhatsAppErrors.js';
-import { WhatsAppManagementTemplatesClient } from './WhatsAppManagementTemplatesClient.js';
+import { WhatsAppManagementTemplateToolsClient } from './WhatsAppManagementTemplateToolsClient.js';
 import type {
   GetWabaFieldsParams,
   GetWabaFieldsResult,
@@ -13,7 +13,7 @@ import { buildGraphUrl, isNonEmptyString } from './whatsAppUtils.js';
 export type * from './WhatsAppManagementTypes.js';
 export type * from './WhatsAppTemplateTypes.js';
 
-export default class WhatsAppManagementClient extends WhatsAppManagementTemplatesClient {
+export default class WhatsAppManagementClient extends WhatsAppManagementTemplateToolsClient {
   async listPhoneNumbers(
     params: ListPhoneNumbersParams,
   ): Promise<ListPhoneNumbersResult> {

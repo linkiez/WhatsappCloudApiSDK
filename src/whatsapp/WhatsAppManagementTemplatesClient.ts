@@ -53,6 +53,24 @@ export class WhatsAppManagementTemplatesClient extends WhatsAppManagementAccount
     };
   }
 
+  protected static parseTemplateResult(raw: JsonValue | undefined): CreateMessageTemplateResult {
+    const parsed = isJsonObject(raw) ? raw : undefined;
+    return {
+      id: isNonEmptyString(parsed?.['id']) ? String(parsed?.['id']) : undefined,
+      name: isNonEmptyString(parsed?.['name']) ? String(parsed?.['name']) : undefined,
+      status: isNonEmptyString(parsed?.['status'])
+        ? (String(parsed?.['status']) as WhatsAppTemplateStatus)
+        : undefined,
+      category: isNonEmptyString(parsed?.['category'])
+        ? (String(parsed?.['category']) as WhatsAppTemplateCategory)
+        : undefined,
+      language: isNonEmptyString(parsed?.['language'])
+        ? String(parsed?.['language'])
+        : undefined,
+      raw,
+    };
+  }
+
   protected async resolveTemplateId(
     wabaId: string,
     templateNameOrId: string,
@@ -149,22 +167,7 @@ export class WhatsAppManagementTemplatesClient extends WhatsAppManagementAccount
     );
 
     const raw = await this.requestJson(url, { method: 'POST', body });
-    const parsed = isJsonObject(raw) ? raw : undefined;
-
-    return {
-      id: isNonEmptyString(parsed?.['id']) ? String(parsed?.['id']) : undefined,
-      name: isNonEmptyString(parsed?.['name']) ? String(parsed?.['name']) : undefined,
-      status: isNonEmptyString(parsed?.['status'])
-        ? (String(parsed?.['status']) as WhatsAppTemplateStatus)
-        : undefined,
-      category: isNonEmptyString(parsed?.['category'])
-        ? (String(parsed?.['category']) as WhatsAppTemplateCategory)
-        : undefined,
-      language: isNonEmptyString(parsed?.['language'])
-        ? String(parsed?.['language'])
-        : undefined,
-      raw,
-    };
+    return WhatsAppManagementTemplatesClient.parseTemplateResult(raw);
   }
 
   async updateMessageTemplate(
@@ -188,21 +191,7 @@ export class WhatsAppManagementTemplatesClient extends WhatsAppManagementAccount
     const url = buildGraphUrl(this.baseUrl, this.apiVersion, templateId);
     const raw = await this.requestJson(url, { method: 'POST', body });
 
-    const parsed = isJsonObject(raw) ? raw : undefined;
-    return {
-      id: isNonEmptyString(parsed?.['id']) ? String(parsed?.['id']) : undefined,
-      name: isNonEmptyString(parsed?.['name']) ? String(parsed?.['name']) : undefined,
-      status: isNonEmptyString(parsed?.['status'])
-        ? (String(parsed?.['status']) as WhatsAppTemplateStatus)
-        : undefined,
-      category: isNonEmptyString(parsed?.['category'])
-        ? (String(parsed?.['category']) as WhatsAppTemplateCategory)
-        : undefined,
-      language: isNonEmptyString(parsed?.['language'])
-        ? String(parsed?.['language'])
-        : undefined,
-      raw,
-    };
+    return WhatsAppManagementTemplatesClient.parseTemplateResult(raw);
   }
 
   async deleteMessageTemplate(
