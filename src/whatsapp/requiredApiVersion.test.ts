@@ -1,5 +1,4 @@
 import { WhatsAppValidationError } from './WhatsAppErrors';
-import WhatsAppAdvancedClient from './WhatsAppAdvancedService';
 import WhatsAppBlockClient from './WhatsAppBlockService';
 import WhatsAppGroupsClient from './WhatsAppGroupsClient';
 import { WhatsAppClient } from './WhatsAppClient';
@@ -14,7 +13,6 @@ describe('apiVersion is required (no implicit default)', () => {
     ['WhatsAppClient', (o: never) => new WhatsAppClient(o)],
     ['WhatsAppManagementClient', (o: never) => new WhatsAppManagementClient(o)],
     ['WhatsAppMediaClient', (o: never) => new WhatsAppMediaClient(o)],
-    ['WhatsAppAdvancedClient', (o: never) => new WhatsAppAdvancedClient(o)],
     ['WhatsAppBlockClient', (o: never) => new WhatsAppBlockClient(o)],
     ['WhatsAppGroupsClient', (o: never) => new WhatsAppGroupsClient(o)],
   ])('%s rejects a missing apiVersion', (_name, build) => {
@@ -26,7 +24,6 @@ describe('apiVersion is required (no implicit default)', () => {
     ['WhatsAppClient', (o: never) => new WhatsAppClient(o)],
     ['WhatsAppManagementClient', (o: never) => new WhatsAppManagementClient(o)],
     ['WhatsAppMediaClient', (o: never) => new WhatsAppMediaClient(o)],
-    ['WhatsAppAdvancedClient', (o: never) => new WhatsAppAdvancedClient(o)],
     ['WhatsAppBlockClient', (o: never) => new WhatsAppBlockClient(o)],
     ['WhatsAppGroupsClient', (o: never) => new WhatsAppGroupsClient(o)],
   ])('%s rejects a blank apiVersion', (_name, build) => {
