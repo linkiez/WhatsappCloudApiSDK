@@ -7,6 +7,9 @@ export * from './whatsapp/WhatsAppSendPolicy.js';
 
 export * from './whatsapp/WhatsAppAdvancedService.js';
 export * from './whatsapp/WhatsAppClient.js';
+export * from './whatsapp/WhatsAppInteractiveTypes.js';
+export * from './whatsapp/WhatsAppMessageTypes.js';
+export * from './whatsapp/WhatsAppPhoneBase.js';
 export * from './whatsapp/WhatsAppManagementService.js';
 export * from './whatsapp/WhatsAppMediaService.js';
 
