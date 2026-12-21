@@ -9,6 +9,7 @@ export * from './whatsapp/WhatsAppSendPolicy.js';
 export * from './whatsapp/WhatsAppBlockService.js';
 export * from './whatsapp/WhatsAppBlockTypes.js';
 export * from './whatsapp/WhatsAppCallingClient.js';
+export * from './whatsapp/WhatsAppCatalogClient.js';
 export * from './whatsapp/WhatsAppCatalogMessageTypes.js';
 export * from './whatsapp/WhatsAppClient.js';
 export * from './whatsapp/WhatsAppCommerceValidation.js';
@@ -20,6 +21,7 @@ export * from './whatsapp/WhatsAppPhoneBase.js';
 export * from './whatsapp/WhatsAppManagementService.js';
 export * from './whatsapp/WhatsAppMediaService.js';
 
+export { default as WhatsAppCatalogClient } from './whatsapp/WhatsAppCatalogClient.js';
 export { default as WhatsAppCallingClient } from './whatsapp/WhatsAppCallingClient.js';
 export { default as WhatsAppGroupsClient } from './whatsapp/WhatsAppGroupsClient.js';
 export { default as WhatsAppBlockClient } from './whatsapp/WhatsAppBlockService.js';
