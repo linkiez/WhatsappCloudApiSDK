@@ -10,7 +10,7 @@ Parâmetros e resultados de grupos, participantes e pedidos de entrada.
 
 ## Tratamento de erros e casos-limite
 
-Participantes podem vir só com BSUID.
+Participantes podem vir só com BSUID; `WhatsAppGroupPaging.hasNext` indica outra página.
 
 ## Dependências e integrações
 

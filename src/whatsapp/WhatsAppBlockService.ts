@@ -104,13 +104,16 @@ export default class WhatsAppBlockClient extends WhatsAppPhoneBase {
       : undefined;
     const after = str(cursors?.['after']);
     const before = str(cursors?.['before']);
+    const hasNext = isJsonObject(root?.['paging']) && str(root['paging']['next']) !== undefined;
 
     return {
       users: listOf(root, 'data').filter(isJsonObject).map((entry) => ({
         ...(str(entry['wa_id']) ? { waId: str(entry['wa_id']) } : {}),
         ...(str(entry['user_id']) ? { userId: str(entry['user_id']) } : {}),
       })),
-      ...(after || before ? { paging: { ...(after ? { after } : {}), ...(before ? { before } : {}) } } : {}),
+      ...(after || before || hasNext
+        ? { paging: { ...(after ? { after } : {}), ...(before ? { before } : {}), hasNext } }
+        : {}),
       raw,
     };
   }

@@ -42,6 +42,7 @@ export type ListBlockedUsersParams = {
 
 export type ListBlockedUsersResult = {
   users: Array<{ waId?: string; userId?: string }>;
-  paging?: { after?: string; before?: string };
+  /** Cursors of the neighbour pages; `hasNext` is true when Meta sends `paging.next`. */
+  paging?: { after?: string; before?: string; hasNext: boolean };
   raw: JsonValue | undefined;
 };

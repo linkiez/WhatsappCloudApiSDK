@@ -31,6 +31,8 @@ export type ListMessageTemplatesResult = {
   paging?: {
     cursors?: { before?: string; after?: string };
     next?: string;
+    /** True when Meta sends `paging.next`, that is, there is another page. */
+    hasNext: boolean;
   };
   raw: JsonValue | undefined;
 };

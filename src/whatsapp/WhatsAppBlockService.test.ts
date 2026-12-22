@@ -104,6 +104,6 @@ describe('WhatsAppBlockClient', () => {
     expect(calls[0]?.url).toBe('https://graph.facebook.com/v27.0/555/block_users?limit=50&after=X');
     expect(calls[0]?.init.method).toBe('GET');
     expect(result.users).toEqual([{ waId: '5511' }, { userId: 'BR.9' }]);
-    expect(result.paging).toEqual({ after: 'A', before: 'B' });
+    expect(result.paging).toEqual({ after: 'A', before: 'B', hasNext: false });
   });
 });

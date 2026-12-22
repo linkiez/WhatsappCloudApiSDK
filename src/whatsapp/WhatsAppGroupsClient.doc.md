@@ -10,7 +10,7 @@ Cliente da Groups API com caminhos fixos: criar, listar, alterar, encerrar, conv
 
 ## Tratamento de erros e casos-limite
 
-Limites de assunto, descrição e participantes são conferidos antes; `WhatsAppApiError` quando a Meta recusa.
+Limites de assunto, descrição e participantes são conferidos antes; `WhatsAppApiError` quando a Meta recusa. `paging` traz `hasNext` (`paging.next` da Meta); o `groupId` entra na rota com `encodeURIComponent`.
 
 ## Dependências e integrações
 

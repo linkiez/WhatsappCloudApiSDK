@@ -29,7 +29,8 @@ export type WhatsAppGroupSummary = {
   createdAt?: string;
 };
 
-export type WhatsAppGroupPaging = { after?: string; before?: string };
+/** Cursors of the neighbour pages; `hasNext` is true when Meta sends `paging.next`. */
+export type WhatsAppGroupPaging = { after?: string; before?: string; hasNext: boolean };
 
 export type ListGroupsResult = {
   groups: WhatsAppGroupSummary[];

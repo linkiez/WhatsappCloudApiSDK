@@ -60,6 +60,8 @@ export type ListMessageTemplatesParams = {
   limit?: number;
   name?: string;
   status?: string;
+  /** Cursor returned in `paging.cursors.after` by the previous page. */
+  after?: string;
 };
 
 export type CreateMessageTemplateBody = {

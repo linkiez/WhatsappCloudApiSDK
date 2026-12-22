@@ -49,10 +49,10 @@ function participantOf(entry: JsonObject): WhatsAppGroupParticipant {
 function pagingOf(raw: JsonValue | undefined): WhatsAppGroupPaging | undefined {
   const paging = isJsonObject(raw) ? raw['paging'] : undefined;
   const cursors = isJsonObject(paging) ? paging['cursors'] : undefined;
-  if (!isJsonObject(cursors)) return undefined;
-  const after = str(cursors['after']);
-  const before = str(cursors['before']);
-  return after || before ? { ...(after ? { after } : {}), ...(before ? { before } : {}) } : undefined;
+  const after = isJsonObject(cursors) ? str(cursors['after']) : undefined;
+  const before = isJsonObject(cursors) ? str(cursors['before']) : undefined;
+  const hasNext = isJsonObject(paging) && str(paging['next']) !== undefined;
+  return after || before || hasNext ? { ...(after ? { after } : {}), ...(before ? { before } : {}), hasNext } : undefined;
 }
 
 function requireGroupId(groupId: string): void {
@@ -141,7 +141,7 @@ export default class WhatsAppGroupsClient extends WhatsAppPhoneBase {
    */
   async getGroup(groupId: string, fields: string[] = GROUP_FIELDS): Promise<WhatsAppGroup> {
     requireGroupId(groupId);
-    const raw = await this.requestJson(this.graphUrl(groupId, { fields: fields.join(',') }), { method: 'GET' });
+    const raw = await this.requestJson(this.graphUrl(encodeURIComponent(groupId), { fields: fields.join(',') }), { method: 'GET' });
     const entry = isJsonObject(raw) ? raw : {};
     const participants = isJsonArray(entry['participants']) ? entry['participants'] : [];
 
@@ -170,7 +170,7 @@ export default class WhatsAppGroupsClient extends WhatsAppPhoneBase {
    */
   async updateGroup(groupId: string, params: UpdateGroupParams): Promise<GroupActionResult> {
     requireGroupId(groupId);
-    const raw = await this.requestJson(this.graphUrl(groupId), {
+    const raw = await this.requestJson(this.graphUrl(encodeURIComponent(groupId)), {
       method: 'POST',
       body: {
         messaging_product: 'whatsapp',
@@ -191,7 +191,7 @@ export default class WhatsAppGroupsClient extends WhatsAppPhoneBase {
    */
   async deleteGroup(groupId: string): Promise<GroupActionResult> {
     requireGroupId(groupId);
-    const raw = await this.requestJson(this.graphUrl(groupId), { method: 'DELETE' });
+    const raw = await this.requestJson(this.graphUrl(encodeURIComponent(groupId)), { method: 'DELETE' });
     return { success: isJsonObject(raw) && raw['success'] === true, raw };
   }
 
@@ -205,7 +205,7 @@ export default class WhatsAppGroupsClient extends WhatsAppPhoneBase {
    */
   async getInviteLink(groupId: string): Promise<GroupInviteLinkResult> {
     requireGroupId(groupId);
-    const raw = await this.requestJson(this.graphUrl(`${groupId}/invite_link`), { method: 'GET' });
+    const raw = await this.requestJson(this.graphUrl(`${encodeURIComponent(groupId)}/invite_link`), { method: 'GET' });
     return { inviteLink: isJsonObject(raw) ? str(raw['invite_link']) : undefined, raw };
   }
 
@@ -219,7 +219,7 @@ export default class WhatsAppGroupsClient extends WhatsAppPhoneBase {
    */
   async resetInviteLink(groupId: string): Promise<GroupInviteLinkResult> {
     requireGroupId(groupId);
-    const raw = await this.requestJson(this.graphUrl(`${groupId}/invite_link`), {
+    const raw = await this.requestJson(this.graphUrl(`${encodeURIComponent(groupId)}/invite_link`), {
       method: 'POST',
       body: { messaging_product: 'whatsapp' },
     });
@@ -236,7 +236,7 @@ export default class WhatsAppGroupsClient extends WhatsAppPhoneBase {
    */
   async listJoinRequests(groupId: string): Promise<ListJoinRequestsResult> {
     requireGroupId(groupId);
-    const raw = await this.requestJson(this.graphUrl(`${groupId}/join_requests`), { method: 'GET' });
+    const raw = await this.requestJson(this.graphUrl(`${encodeURIComponent(groupId)}/join_requests`), { method: 'GET' });
     const data = isJsonObject(raw) && isJsonArray(raw['data']) ? raw['data'] : [];
 
     return {
@@ -293,7 +293,7 @@ export default class WhatsAppGroupsClient extends WhatsAppPhoneBase {
       throw new WhatsAppValidationError(`WhatsApp removeParticipants needs 1 to ${MAX_REMOVED_PARTICIPANTS} participants`);
     }
 
-    const raw = await this.requestJson(this.graphUrl(`${groupId}/participants`), {
+    const raw = await this.requestJson(this.graphUrl(`${encodeURIComponent(groupId)}/participants`), {
       method: 'DELETE',
       body: {
         messaging_product: 'whatsapp',
@@ -318,7 +318,7 @@ export default class WhatsAppGroupsClient extends WhatsAppPhoneBase {
       throw new WhatsAppValidationError('WhatsApp join request ids are required');
     }
 
-    const raw = await this.requestJson(this.graphUrl(`${groupId}/join_requests`), {
+    const raw = await this.requestJson(this.graphUrl(`${encodeURIComponent(groupId)}/join_requests`), {
       method,
       body: { messaging_product: 'whatsapp', join_requests: requestIds },
     });

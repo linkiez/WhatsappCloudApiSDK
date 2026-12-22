@@ -25,6 +25,7 @@ export class WhatsAppManagementTemplatesClient extends WhatsAppManagementAccount
     | {
         cursors?: { before?: string; after?: string };
         next?: string;
+        hasNext: boolean;
       }
     | undefined {
     if (!isJsonObject(raw)) return undefined;
@@ -50,6 +51,7 @@ export class WhatsAppManagementTemplatesClient extends WhatsAppManagementAccount
             }
           : undefined,
       next: isNonEmptyString(nextValue) ? String(nextValue) : undefined,
+      hasNext: isNonEmptyString(nextValue),
     };
   }
 
@@ -110,6 +112,7 @@ export class WhatsAppManagementTemplatesClient extends WhatsAppManagementAccount
             : undefined,
         name: isNonEmptyString(params.name) ? params.name : undefined,
         status: isNonEmptyString(params.status) ? params.status : undefined,
+        after: isNonEmptyString(params.after) ? params.after : undefined,
       },
     );
   
@@ -188,7 +191,7 @@ export class WhatsAppManagementTemplatesClient extends WhatsAppManagementAccount
       throw new WhatsAppValidationError('WhatsApp template was not found');
     }
 
-    const url = buildGraphUrl(this.baseUrl, this.apiVersion, templateId);
+    const url = buildGraphUrl(this.baseUrl, this.apiVersion, encodeURIComponent(templateId));
     const raw = await this.requestJson(url, { method: 'POST', body });
 
     return WhatsAppManagementTemplatesClient.parseTemplateResult(raw);
@@ -211,7 +214,7 @@ export class WhatsAppManagementTemplatesClient extends WhatsAppManagementAccount
       throw new WhatsAppValidationError('WhatsApp template was not found');
     }
 
-    const url = buildGraphUrl(this.baseUrl, this.apiVersion, templateId);
+    const url = buildGraphUrl(this.baseUrl, this.apiVersion, encodeURIComponent(templateId));
     const raw = await this.requestJson(url, { method: 'DELETE' });
 
     const parsed = isJsonObject(raw) ? raw : undefined;
@@ -236,7 +239,7 @@ export class WhatsAppManagementTemplatesClient extends WhatsAppManagementAccount
     const templateId = await this.resolveTemplateId(wabaId, templateNameOrId);
     if (!templateId) return null;
 
-    const url = buildGraphUrl(this.baseUrl, this.apiVersion, templateId);
+    const url = buildGraphUrl(this.baseUrl, this.apiVersion, encodeURIComponent(templateId));
     const raw = await this.requestJson(url, { method: 'GET' });
 
     const parsed = isJsonObject(raw) ? raw : undefined;

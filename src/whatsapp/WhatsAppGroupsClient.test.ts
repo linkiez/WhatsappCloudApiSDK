@@ -53,7 +53,7 @@ describe('WhatsAppGroupsClient', () => {
 
     expect(calls[0]?.url).toBe(`${base}/555/groups?limit=25&after=X`);
     expect(result.groups).toEqual([{ id: 'G1', subject: 'A', createdAt: '1700000000' }]);
-    expect(result.paging).toEqual({ after: 'AF' });
+    expect(result.paging).toEqual({ after: 'AF', hasNext: false });
   });
 
   it('should read a group with participants identified by phone or BSUID', async () => {

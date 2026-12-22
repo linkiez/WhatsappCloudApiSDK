@@ -10,7 +10,7 @@ Cria, lista, lê, altera e apaga modelos de mensagem da WABA.
 
 ## Tratamento de erros e casos-limite
 
-Corpo conferido antes do envio; recusa da Meta vira `WhatsAppApiError`.
+Corpo conferido antes do envio; recusa da Meta vira `WhatsAppApiError`. `listMessageTemplates` aceita o cursor `after` e devolve `paging.hasNext` (`true` quando a Meta envia `paging.next`). Ids na rota (modelo por id) vão com `encodeURIComponent`.
 
 ## Dependências e integrações
 
