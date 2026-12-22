@@ -21,6 +21,22 @@ export type RequestVerificationCodeParams = {
   language: string;
 };
 
+/** Number to add to a WABA (`addPhoneNumber`). */
+export type AddPhoneNumberParams = {
+  /** Country calling code, digits only (`55`). */
+  countryCode: string;
+  /** National number, digits only. */
+  phoneNumber: string;
+  /** Name shown on the number once Meta approves it. */
+  verifiedName: string;
+};
+
+export type AddPhoneNumberResult = {
+  /** Id Meta gave the number; it still needs a verification code and registration. */
+  phoneNumberId: string;
+  raw: JsonValue | undefined;
+};
+
 export type WhatsAppBusinessProfile = {
   /** 1 to 139 characters. */
   about?: string;
@@ -57,6 +73,8 @@ export type WhatsAppAutomationCommand = {
 };
 
 export type ConversationalAutomation = {
+  /** Whether the welcome message is on; present only when Meta reports it. */
+  enableWelcomeMessage?: boolean;
   commands: WhatsAppAutomationCommand[];
   /** Ice breakers. */
   prompts: string[];
@@ -64,6 +82,8 @@ export type ConversationalAutomation = {
 
 /** Fields left out are not sent; Meta replaces what is sent. */
 export type SetConversationalAutomationParams = {
+  /** Turns the welcome message on or off; sent only when informed. */
+  enableWelcomeMessage?: boolean;
   /** Up to 30 commands. */
   commands?: WhatsAppAutomationCommand[];
   /** Up to 4 ice breakers of up to 80 characters. */
@@ -78,6 +98,12 @@ export type CreateQrLinkParams = {
   /** Up to 140 characters. */
   prefilledMessage: string;
   /** Also generate the QR image. */
+  imageFormat?: 'SVG' | 'PNG';
+};
+
+/** Options of `listQrLinks`. */
+export type ListQrLinksParams = {
+  /** Also ask Meta for the QR image in this format. */
   imageFormat?: 'SVG' | 'PNG';
 };
 

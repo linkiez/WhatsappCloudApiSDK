@@ -6,6 +6,7 @@ import type {
   CreateQrLinkParams,
   GetConversationalAutomationResult,
   GetProfileResult,
+  ListQrLinksParams,
   ListQrLinksResult,
   SetConversationalAutomationParams,
   UpdateProfileParams,
@@ -132,6 +133,9 @@ export class WhatsAppManagementProfileClient extends WhatsAppManagementRegistrat
       : {};
 
     const result: ConversationalAutomation = {
+      ...(typeof automation['enable_welcome_message'] === 'boolean'
+        ? { enableWelcomeMessage: automation['enable_welcome_message'] }
+        : {}),
       commands: (isJsonArray(automation['commands']) ? automation['commands'] : [])
         .filter(isJsonObject)
         .map((c) => ({ name: str(c['command_name']) ?? '', description: str(c['command_description']) ?? '' })),
@@ -143,10 +147,11 @@ export class WhatsAppManagementProfileClient extends WhatsAppManagementRegistrat
   }
 
   /**
-   * Sets the commands (up to 30) and the ice breakers (up to 4) shown in the chat.
+   * Sets the welcome message switch, the commands (up to 30) and the ice breakers (up to 4) shown in the chat.
+   * A list that is passed, even empty, replaces what Meta holds.
    *
    * @param phoneNumberId - Phone number id
-   * @param params - Commands and/or prompts
+   * @param params - `enableWelcomeMessage`, commands and/or prompts
    * @returns Whether Meta accepted the configuration
    * @throws {WhatsAppValidationError} When the id is blank or a limit is exceeded
    * @throws {WhatsAppApiError} When the Graph API returns a non-2xx response
@@ -171,6 +176,7 @@ export class WhatsAppManagementProfileClient extends WhatsAppManagementRegistrat
     const raw = await this.requestJson(this.graphUrl(`${phoneNumberId}/conversational_automation`), {
       method: 'POST',
       body: {
+        ...(params.enableWelcomeMessage === undefined ? {} : { enable_welcome_message: params.enableWelcomeMessage }),
         ...(params.commands
           ? {
               commands: params.commands.map(
@@ -214,13 +220,20 @@ export class WhatsAppManagementProfileClient extends WhatsAppManagementRegistrat
    * Lists the QR links of a number.
    *
    * @param phoneNumberId - Phone number id
+   * @param params - `imageFormat` to ask Meta for the QR image (optional)
    * @returns The links
-   * @throws {WhatsAppValidationError} When the id is blank
+   * @throws {WhatsAppValidationError} When the id is blank or the image format is unknown
    * @throws {WhatsAppApiError} When the Graph API returns a non-2xx response
    */
-  async listQrLinks(phoneNumberId: string): Promise<ListQrLinksResult> {
+  async listQrLinks(phoneNumberId: string, params: ListQrLinksParams = {}): Promise<ListQrLinksResult> {
     requirePhoneId(phoneNumberId);
-    const raw = await this.requestJson(this.graphUrl(`${phoneNumberId}/message_qrdls`), { method: 'GET' });
+    if (params.imageFormat !== undefined && params.imageFormat !== 'SVG' && params.imageFormat !== 'PNG') {
+      throw new WhatsAppValidationError('WhatsApp imageFormat must be SVG or PNG');
+    }
+    const raw = await this.requestJson(
+      this.graphUrl(`${phoneNumberId}/message_qrdls`, { generate_qr_image: params.imageFormat }),
+      { method: 'GET' },
+    );
     const data = isJsonObject(raw) && isJsonArray(raw['data']) ? raw['data'] : [];
     return { links: data.map(toQrLink), raw };
   }

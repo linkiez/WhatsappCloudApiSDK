@@ -1,7 +1,9 @@
 import { isJsonObject, type JsonValue } from './Json.js';
-import { WhatsAppValidationError } from './WhatsAppErrors.js';
+import { WhatsAppApiError, WhatsAppValidationError } from './WhatsAppErrors.js';
 import { WhatsAppManagementAnalyticsClient } from './WhatsAppManagementAnalyticsClient.js';
 import type {
+  AddPhoneNumberParams,
+  AddPhoneNumberResult,
   RequestVerificationCodeParams,
   SyncAppDataResult,
   WhatsAppAppDataSyncType,
@@ -10,6 +12,8 @@ import type {
 import { isNonEmptyString } from './whatsAppUtils.js';
 
 const PIN_PATTERN = /^\d{6}$/;
+const COUNTRY_CODE_PATTERN = /^\d{1,4}$/;
+const LOCAL_NUMBER_PATTERN = /^\d{6,15}$/;
 const SYNC_TYPES: readonly WhatsAppAppDataSyncType[] = ['smb_app_state_sync', 'history'];
 
 function requirePhoneId(phoneNumberId: string): void {
@@ -28,6 +32,41 @@ function requirePin(pin: string): void {
  * coexistence data sync.
  */
 export class WhatsAppManagementRegistrationClient extends WhatsAppManagementAnalyticsClient {
+  /**
+   * Adds a number to a WABA (`POST /<WABA_ID>/phone_numbers`); the number then needs a verification code
+   * (`requestVerificationCode`, `verifyCode`) and registration (`registerPhoneNumber`).
+   *
+   * @param wabaId - WhatsApp Business Account id
+   * @param params - Country code and national number (digits only) and the verified name
+   * @returns The id Meta gave the number
+   * @throws {WhatsAppValidationError} When an argument is blank or malformed
+   * @throws {WhatsAppApiError} When the Graph API refuses, or answers without the id
+   * @example
+   * ```typescript
+   * const { phoneNumberId } = await client.addPhoneNumber('WABA', { countryCode: '55', phoneNumber: '11999990000', verifiedName: 'JCM' });
+   * ```
+   */
+  async addPhoneNumber(wabaId: string, params: AddPhoneNumberParams): Promise<AddPhoneNumberResult> {
+    if (!isNonEmptyString(wabaId)) throw new WhatsAppValidationError('WhatsApp WABA ID is required');
+    if (!COUNTRY_CODE_PATTERN.test(params?.countryCode ?? '')) {
+      throw new WhatsAppValidationError('WhatsApp countryCode must have 1 to 4 digits');
+    }
+    if (!LOCAL_NUMBER_PATTERN.test(params.phoneNumber ?? '')) {
+      throw new WhatsAppValidationError('WhatsApp phoneNumber must have 6 to 15 digits');
+    }
+    if (!isNonEmptyString(params.verifiedName)) throw new WhatsAppValidationError('WhatsApp verifiedName is required');
+
+    const raw = await this.requestJson(this.graphUrl(`${wabaId}/phone_numbers`), {
+      method: 'POST',
+      body: { cc: params.countryCode, phone_number: params.phoneNumber, verified_name: params.verifiedName },
+    });
+    const id = isJsonObject(raw) ? raw['id'] : undefined;
+    if (!isNonEmptyString(id)) {
+      throw new WhatsAppApiError('WhatsApp Graph API did not return the phone number id', { raw });
+    }
+    return { phoneNumberId: id, raw };
+  }
+
   /**
    * Asks Meta to sync data from the WhatsApp Business app of a number onboarded with coexistence. Each type
    * can be requested once, within 24 hours of the onboarding.
