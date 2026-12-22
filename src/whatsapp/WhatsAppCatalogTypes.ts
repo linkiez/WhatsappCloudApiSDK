@@ -1,4 +1,5 @@
 import type { JsonValue } from './Json.js';
+import type { WhatsAppSuccessResult } from './WhatsAppPhoneAdminTypes.js';
 
 /** Options of `listCatalogProducts`. */
 export type ListCatalogProductsParams = {
@@ -34,3 +35,21 @@ export type ListCatalogProductsResult = {
   paging?: WhatsAppCatalogPaging;
   raw: JsonValue | undefined;
 };
+
+/** Commerce settings of a number (`whatsapp_commerce_settings`). */
+export type WhatsAppCommerceSettings = {
+  /** Catalog connected to the number; null when none (Meta answers the number's own id then). */
+  catalogId: string | null;
+  isCartEnabled?: boolean;
+  isCatalogVisible?: boolean;
+  raw: JsonValue | undefined;
+};
+
+/** Fields to change in the commerce settings; at least one. */
+export type UpdateCommerceSettingsParams = {
+  isCartEnabled?: boolean;
+  isCatalogVisible?: boolean;
+};
+
+/** Outcome of `updateCommerceSettings`. */
+export type UpdateCommerceSettingsResult = WhatsAppSuccessResult;

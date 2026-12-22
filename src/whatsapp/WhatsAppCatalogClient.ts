@@ -3,7 +3,10 @@ import type {
   ListCatalogProductsParams,
   ListCatalogProductsResult,
   WhatsAppCatalogPaging,
+  UpdateCommerceSettingsParams,
+  UpdateCommerceSettingsResult,
   WhatsAppCatalogProduct,
+  WhatsAppCommerceSettings,
 } from './WhatsAppCatalogTypes.js';
 import { WhatsAppValidationError } from './WhatsAppErrors.js';
 import { WhatsAppManagementBase } from './WhatsAppManagementBase.js';
@@ -41,8 +44,13 @@ function productOf(entry: JsonObject): WhatsAppCatalogProduct | undefined {
   for (const field of OPTIONAL_PRODUCT_FIELDS) {
     const value = entry[field];
     if (typeof value === 'string' && value.length > 0) product[field] = value;
+    else if (typeof value === 'number' && Number.isFinite(value)) product[field] = String(value);
   }
   return product;
+}
+
+function requirePhoneId(phoneNumberId: string): void {
+  if (!isNonEmptyString(phoneNumberId)) throw new WhatsAppValidationError('WhatsApp phoneNumberId is required');
 }
 
 function pagingOf(raw: JsonValue | undefined): WhatsAppCatalogPaging | undefined {
@@ -106,5 +114,72 @@ export default class WhatsAppCatalogClient extends WhatsAppManagementBase {
       paging: pagingOf(raw),
       raw,
     };
+  }
+
+  /**
+   * Reads the commerce settings of a number (`GET /<PHONE_ID>/whatsapp_commerce_settings`). A number with no
+   * catalog gets its own id back from Meta (assumption taken from the Cloud API simulator), read as "none".
+   *
+   * @param phoneNumberId - Phone number id
+   * @returns The connected catalog id (or null), the cart and catalog visibility switches and the raw response
+   * @throws {WhatsAppValidationError} When the id is blank
+   * @throws {WhatsAppApiError} When the Graph API returns a non-2xx response
+   */
+  async getCommerceSettings(phoneNumberId: string): Promise<WhatsAppCommerceSettings> {
+    requirePhoneId(phoneNumberId);
+    const raw = await this.requestJson(this.graphUrl(`${phoneNumberId}/whatsapp_commerce_settings`), {
+      method: 'GET',
+    });
+    const data = isJsonObject(raw) ? raw['data'] : undefined;
+    const first = isJsonArray(data) && isJsonObject(data[0]) ? data[0] : {};
+    const id = first['id'];
+
+    return {
+      catalogId: isNonEmptyString(id) && id !== phoneNumberId ? id : null,
+      ...(typeof first['is_cart_enabled'] === 'boolean' ? { isCartEnabled: first['is_cart_enabled'] } : {}),
+      ...(typeof first['is_catalog_visible'] === 'boolean' ? { isCatalogVisible: first['is_catalog_visible'] } : {}),
+      raw,
+    };
+  }
+
+  /**
+   * Finds the catalog the number is connected to.
+   *
+   * @param phoneNumberId - Phone number id
+   * @returns The catalog id, or null when no catalog is connected
+   * @throws {WhatsAppValidationError} When the id is blank
+   * @throws {WhatsAppApiError} When the Graph API returns a non-2xx response
+   */
+  async findConnectedCatalogId(phoneNumberId: string): Promise<string | null> {
+    return (await this.getCommerceSettings(phoneNumberId)).catalogId;
+  }
+
+  /**
+   * Turns the cart and the catalog visibility of a number on or off
+   * (`POST /<PHONE_ID>/whatsapp_commerce_settings`); only the fields informed are sent.
+   *
+   * @param phoneNumberId - Phone number id
+   * @param params - `isCartEnabled` and/or `isCatalogVisible`
+   * @returns Whether Meta accepted the change
+   * @throws {WhatsAppValidationError} When the id is blank or no field is informed
+   * @throws {WhatsAppApiError} When the Graph API returns a non-2xx response
+   */
+  async updateCommerceSettings(
+    phoneNumberId: string,
+    params: UpdateCommerceSettingsParams,
+  ): Promise<UpdateCommerceSettingsResult> {
+    requirePhoneId(phoneNumberId);
+    if (params?.isCartEnabled === undefined && params?.isCatalogVisible === undefined) {
+      throw new WhatsAppValidationError('WhatsApp commerce settings need isCartEnabled or isCatalogVisible');
+    }
+
+    const raw = await this.requestJson(this.graphUrl(`${phoneNumberId}/whatsapp_commerce_settings`), {
+      method: 'POST',
+      body: {
+        ...(params.isCartEnabled === undefined ? {} : { is_cart_enabled: params.isCartEnabled }),
+        ...(params.isCatalogVisible === undefined ? {} : { is_catalog_visible: params.isCatalogVisible }),
+      },
+    });
+    return { success: isJsonObject(raw) && raw['success'] === true, raw };
   }
 }
