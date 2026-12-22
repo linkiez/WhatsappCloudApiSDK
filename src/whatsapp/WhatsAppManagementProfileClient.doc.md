@@ -10,7 +10,7 @@ Perfil comercial, automação da conversa (boas-vindas, comandos e frases sugeri
 
 ## Tratamento de erros e casos-limite
 
-Limites da Meta (about 139, endereço 256, 30 comandos, 4 frases, mensagem do QR 140) lançam `WhatsAppValidationError`; lista informada, mesmo vazia, substitui a da Meta.
+Limites da Meta (about 139, endereço 256, 30 comandos, 4 frases, mensagem do QR 140) lançam `WhatsAppValidationError`; lista informada, mesmo vazia, substitui a da Meta; o código do QR vai na rota com `encodeURIComponent`.
 
 ## Dependências e integrações
 

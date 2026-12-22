@@ -273,7 +273,7 @@ export class WhatsAppManagementProfileClient extends WhatsAppManagementRegistrat
   async deleteQrLink(phoneNumberId: string, code: string): Promise<WhatsAppSuccessResult> {
     requirePhoneId(phoneNumberId);
     if (!isNonEmptyString(code)) throw new WhatsAppValidationError('WhatsApp QR code is required');
-    const raw = await this.requestJson(this.graphUrl(`${phoneNumberId}/message_qrdls/${code}`), { method: 'DELETE' });
+    const raw = await this.requestJson(this.graphUrl(`${phoneNumberId}/message_qrdls/${encodeURIComponent(code)}`), { method: 'DELETE' });
     return { success: isJsonObject(raw) && raw['success'] === true, raw };
   }
 }

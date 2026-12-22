@@ -177,7 +177,7 @@ export class WhatsAppManagementTemplateToolsClient extends WhatsAppManagementTem
    */
   async unpauseTemplate(templateId: string): Promise<UnpauseTemplateResult> {
     if (!isNonEmptyString(templateId)) throw new WhatsAppValidationError('WhatsApp template id is required');
-    const raw = await this.requestJson(this.graphUrl(`${templateId}/unpause`), { method: 'POST' });
+    const raw = await this.requestJson(this.graphUrl(`${encodeURIComponent(templateId)}/unpause`), { method: 'POST' });
     return { success: isJsonObject(raw) && raw['success'] === true, raw };
   }
 

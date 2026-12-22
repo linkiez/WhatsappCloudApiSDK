@@ -93,7 +93,7 @@ export class WhatsAppManagementFlowsClient extends WhatsAppManagementTemplateToo
    */
   async updateFlow(flowId: string, body: UpdateFlowBody): Promise<FlowActionResult> {
     requireId(flowId, 'flow id');
-    const raw = await this.requestJson(this.graphUrl(flowId), {
+    const raw = await this.requestJson(this.graphUrl(encodeURIComponent(flowId)), {
       method: 'POST',
       body: {
         ...(isNonEmptyString(body?.name) ? { name: body.name } : {}),
@@ -121,7 +121,7 @@ export class WhatsAppManagementFlowsClient extends WhatsAppManagementTemplateToo
     form.append('asset_type', 'FLOW_JSON');
     form.append('file', new Blob([serialiseFlowJson(flowJson)], { type: 'application/json' }), 'flow.json');
 
-    const raw = await this.requestForm(this.graphUrl(`${flowId}/assets`), form);
+    const raw = await this.requestForm(this.graphUrl(`${encodeURIComponent(flowId)}/assets`), form);
     return { success: successOf(raw), validationErrors: validationErrorsOf(raw), raw };
   }
 
@@ -190,7 +190,7 @@ export class WhatsAppManagementFlowsClient extends WhatsAppManagementTemplateToo
   async getFlow(flowId: string, fields?: string[]): Promise<WhatsAppFlowSummary> {
     requireId(flowId, 'flow id');
     const raw = await this.requestJson(
-      this.graphUrl(flowId, { fields: fields && fields.length > 0 ? fields.join(',') : undefined }),
+      this.graphUrl(encodeURIComponent(flowId), { fields: fields && fields.length > 0 ? fields.join(',') : undefined }),
       { method: 'GET' },
     );
     return toSummary(raw ?? ({} as JsonObject));
@@ -198,7 +198,7 @@ export class WhatsAppManagementFlowsClient extends WhatsAppManagementTemplateToo
 
   private async flowAction(flowId: string, method: 'POST' | 'DELETE', action?: string): Promise<FlowActionResult> {
     requireId(flowId, 'flow id');
-    const raw = await this.requestJson(this.graphUrl(action ? `${flowId}/${action}` : flowId), { method });
+    const raw = await this.requestJson(this.graphUrl(action ? `${encodeURIComponent(flowId)}/${action}` : encodeURIComponent(flowId)), { method });
     return { success: successOf(raw), raw };
   }
 }
