@@ -54,8 +54,8 @@
 - ✅ Gestão (Business Management API)
   - Templates: list + CRUD (`create/update/delete/get`) + paginação + testes: [src/whatsapp/WhatsAppManagementService.ts](src/whatsapp/WhatsAppManagementService.ts)
   - Phone numbers e WABA fields: [src/whatsapp/WhatsAppManagementService.ts](src/whatsapp/WhatsAppManagementService.ts)
-- ✅ Advanced (gated)
-  - Groups/Calling client + testes (habilitado via `advanced.enabled`): [src/whatsapp/WhatsAppAdvancedService.ts](src/whatsapp/WhatsAppAdvancedService.ts)
+- ✅ Grupos e ligações
+  - Clientes dedicados + testes: [src/whatsapp/WhatsAppGroupsClient.ts](src/whatsapp/WhatsAppGroupsClient.ts) e [src/whatsapp/WhatsAppCallingClient.ts](src/whatsapp/WhatsAppCallingClient.ts)
 - ✅ Erros padronizados do SDK
   - `WhatsAppApiError` com `statusCode`, `raw`, `errorCode`, `errorSubcode`: [src/whatsapp/WhatsAppErrors.ts](src/whatsapp/WhatsAppErrors.ts)
 
