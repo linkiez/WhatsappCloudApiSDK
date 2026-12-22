@@ -1,5 +1,5 @@
-import type { JsonValue } from './Json';
-import type { WhatsAppRequestFn, WhatsAppRequestInit } from './WhatsAppRequest';
+import type { JsonValue } from './Json.js';
+import type { WhatsAppRequestFn, WhatsAppRequestInit } from './WhatsAppRequest.js';
 
 /** One request captured by {@link createMockTransport}. */
 export type CapturedCall = { url: string; init: WhatsAppRequestInit };
