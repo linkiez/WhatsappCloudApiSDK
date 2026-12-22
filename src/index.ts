@@ -20,6 +20,7 @@ export * from './whatsapp/WhatsAppPaymentMessageTypes.js';
 export * from './whatsapp/WhatsAppPhoneBase.js';
 export * from './whatsapp/WhatsAppManagementService.js';
 export * from './whatsapp/WhatsAppMediaService.js';
+export * from './whatsapp/WhatsAppOAuthClient.js';
 
 export { default as WhatsAppCatalogClient } from './whatsapp/WhatsAppCatalogClient.js';
 export { default as WhatsAppCallingClient } from './whatsapp/WhatsAppCallingClient.js';

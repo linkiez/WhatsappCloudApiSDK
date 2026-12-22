@@ -126,3 +126,11 @@ export type PhoneNumberState = {
   nameStatus?: string;
   raw: JsonValue | undefined;
 };
+
+/** The Meta app that issued the access token (`GET /app`). */
+export type GetAppResult = {
+  /** App id, when Meta sends it. */
+  id?: string;
+  name?: string;
+  raw: JsonValue | undefined;
+};

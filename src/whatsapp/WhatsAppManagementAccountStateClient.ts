@@ -9,6 +9,7 @@ import {
 } from './WhatsAppManagementAccountState.js';
 import { WhatsAppManagementBase } from './WhatsAppManagementBase.js';
 import type {
+  GetAppResult,
   GetHealthStatusParams,
   GetHealthStatusResult,
   GetPhoneNumberStateParams,
@@ -117,5 +118,27 @@ export class WhatsAppManagementAccountStateClient extends WhatsAppManagementBase
     const body = await this.requestJson(url, { method: 'GET' });
 
     return mapPhoneNumberState(body);
+  }
+
+  /**
+   * Reads the Meta app that issued the access token (`GET /app`), for example to find the app id used by
+   * resumable uploads. Needs no app id: Meta answers the app of the token.
+   *
+   * @returns App id and name, when Meta sends them
+   * @throws {WhatsAppApiError} When the Graph API answers with an error
+   * @example
+   * ```typescript
+   * const { id } = await client.getApp();
+   * ```
+   */
+  async getApp(): Promise<GetAppResult> {
+    const body = await this.requestJson(this.graphUrl('app'), { method: 'GET' });
+    const record = isJsonObject(body) ? body : undefined;
+
+    return {
+      id: isNonEmptyString(record?.['id']) ? String(record?.['id']) : undefined,
+      name: isNonEmptyString(record?.['name']) ? String(record?.['name']) : undefined,
+      raw: body,
+    };
   }
 }

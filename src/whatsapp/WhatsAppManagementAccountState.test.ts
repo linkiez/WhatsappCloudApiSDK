@@ -216,3 +216,28 @@ describe('WhatsAppManagementClient account state', () => {
     });
   });
 });
+
+describe('WhatsAppManagementClient getApp', () => {
+  it('reads the app of the token with GET /app', async () => {
+    const { calls, client } = setup(200, { id: '777', name: 'JCMApp' });
+
+    const result = await client.getApp();
+
+    expect(calls[0]?.url).toBe('https://graph.facebook.com/v27.0/app');
+    expect(calls[0]?.init.method).toBe('GET');
+    expect(calls[0]?.init.headers).toMatchObject({ Authorization: 'Bearer token' });
+    expect(result).toEqual({ id: '777', name: 'JCMApp', raw: { id: '777', name: 'JCMApp' } });
+  });
+
+  it('leaves the id undefined when Meta does not send it', async () => {
+    const { client } = setup(200, { name: 'x' });
+
+    expect((await client.getApp()).id).toBeUndefined();
+  });
+
+  it('maps a Meta refusal to WhatsAppApiError', async () => {
+    const { client } = setup(400, { error: { message: 'bad', code: 190 } });
+
+    await expect(client.getApp()).rejects.toBeInstanceOf(WhatsAppApiError);
+  });
+});

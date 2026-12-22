@@ -6,7 +6,7 @@ Opções do cliente de gestão e tipos de números, campos da WABA, apps inscrit
 
 ## API / Assinatura
 
-`WhatsAppManagementClientOptions`, `ListPhoneNumbersParams`, `PhoneNumberSummary`, `GetWabaFieldsParams`, `SubscribeAppParams`.
+`WhatsAppManagementClientOptions`, `ListPhoneNumbersParams`, `PhoneNumberSummary`, `GetWabaFieldsParams`, `SubscribeAppParams`, `GetAppResult`.
 
 ## Tratamento de erros e casos-limite
 
